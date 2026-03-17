@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents · AI Agent Manager</title>
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0 0 0 / 0.05), 0 8px 10px -6px rgba(0 0 0 / 0.02);
+        }
+        .page-transition {
+            transition: opacity 0.2s ease;
+        }
+        .active-nav {
+            @apply bg-indigo-50 text-indigo-700;
+        }
+        /* Custom scroll */
+        .scroll-soft::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scroll-soft::-webkit-scrollbar-track {
+            background: #eef1f5;
+        }
+        .scroll-soft::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<!-- ========== ADMIN LAYOUT ========== -->
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-white/80 backdrop-blur-sm border-b md:border-b-0 md:border-r border-slate-200/80 p-4 md:p-5 flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-6 shadow-sm">
+        <!-- logo -->
+        <div class="flex items-center gap-2 text-indigo-700 font-semibold text-lg md:mt-1">
+            <i class="fa-solid fa-robot text-2xl"></i>
+            <span class="hidden md:inline">Agent<span class="text-indigo-500">Hub</span></span>
+        </div>
+        
+        <!-- navigation -->
+        <nav class="flex md:flex-col flex-row flex-wrap justify-center md:justify-start gap-2 md:gap-3 w-full text-sm">
+            <a href="dashboard.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-solid fa-table-cells-large w-5"></i> <span class="hidden md:inline">Dashboard</span>
+            </a>
+            <a href="agents.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all bg-indigo-50 text-indigo-700">
+                <i class="fa-regular fa-user w-5"></i> <span class="hidden md:inline">Agents</span>
+            </a>
+            <a href="profiles.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-pen-to-square w-5"></i> <span class="hidden md:inline">Profiles</span>
+            </a>
+            <a href="tasks.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-clock w-5"></i> <span class="hidden md:inline">Tasks</span>
+            </a>
+            <a href="settings.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all md:mt-auto">
+                <i class="fa-solid fa-gear w-5"></i> <span class="hidden md:inline">Settings</span>
+            </a>
+        </nav>
+        
+        <!-- admin profile -->
+        <div class="hidden md:flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-slate-600">
+            <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700"><i class="fa-solid fa-user text-sm"></i></span>
+            <div class="text-xs"><span class="font-medium">Admin</span><br>panel@agent.ai</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+        
+        <!-- AGENTS PAGE -->
+        <div id="page-agents">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <h1 class="text-2xl md:text-3xl font-semibold flex items-center gap-2"><i class="fa-regular fa-user text-indigo-500"></i> AI Agents</h1>
+                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm flex items-center gap-2 w-fit"><i class="fa-solid fa-plus"></i> Add agent</button>
+            </div>
+
+            <!-- Leadership Category -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-crown text-amber-500"></i> Leadership</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- CEO -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 text-xl"><i class="fa-solid fa-crown"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Alex Chen</h3>
+                                    <p class="text-xs text-slate-400">CEO</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Strategic leader overseeing company vision, growth, and executive decisions.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Strategic Planning</li>
+                                <li>• Leadership & Management</li>
+                                <li>• Business Development</li>
+                                <li>• Financial Oversight</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 12 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 95% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="alex-chen.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                    <!-- COO -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700 text-xl"><i class="fa-solid fa-gear"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Sarah Johnson</h3>
+                                    <p class="text-xs text-slate-400">COO</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Operations expert managing daily business activities and efficiency.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Operations Management</li>
+                                <li>• Process Optimization</li>
+                                <li>• Team Leadership</li>
+                                <li>• Performance Metrics</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 8 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 98% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="sarah-johnson.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketing Category -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-bullhorn text-green-500"></i> Marketing</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Marketing Manager -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-green-700 text-xl"><i class="fa-solid fa-bullhorn"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Nova</h3>
+                                    <p class="text-xs text-slate-400">Marketing Manager</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Nova is a specialized support agent designed to handle customer inquiries, provide assistance, and resolve issues efficiently using advanced natural language processing.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Customer Support</li>
+                                <li>• Issue Resolution</li>
+                                <li>• Communication</li>
+                                <li>• NLP Processing</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 4 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 78% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="nova.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                    <!-- Content Creator -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 text-xl"><i class="fa-regular fa-message"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Luma</h3>
+                                    <p class="text-xs text-slate-400">Content Creator</p>
+                                </div>
+                            </div>
+                            <span class="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">idle</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Luma is a creative writing agent that excels in content creation, storytelling, and generating engaging written material across various styles.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Content Creation</li>
+                                <li>• Storytelling</li>
+                                <li>• Copywriting</li>
+                                <li>• Creative Writing</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 1 task</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 45% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="luma.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Category -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-line text-blue-500"></i> Sales</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Sales Representative -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700 text-xl"><i class="fa-solid fa-handshake"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Mike Davis</h3>
+                                    <p class="text-xs text-slate-400">Sales Rep</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Experienced sales representative focused on client acquisition and relationship building.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Client Acquisition</li>
+                                <li>• Negotiation</li>
+                                <li>• Relationship Building</li>
+                                <li>• Sales Strategy</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 6 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 85% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="mike-davis.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                    <!-- Account Manager -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700 text-xl"><i class="fa-solid fa-user-tie"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Emma Wilson</h3>
+                                    <p class="text-xs text-slate-400">Account Manager</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Dedicated account manager ensuring client satisfaction and long-term partnerships.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Account Management</li>
+                                <li>• Client Relations</li>
+                                <li>• Retention Strategy</li>
+                                <li>• Customer Success</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 9 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 92% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="emma-wilson.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Category -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-code text-purple-500"></i> Technical</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Data Analyst -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-purple-700 text-xl"><i class="fa-solid fa-microchip"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Atlas</h3>
+                                    <p class="text-xs text-slate-400">Data Analyst</p>
+                                </div>
+                            </div>
+                            <span class="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">idle</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Atlas is an advanced data analyst agent capable of processing large datasets, generating insights, and creating comprehensive reports with high accuracy.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Data Analysis</li>
+                                <li>• Report Generation</li>
+                                <li>• Statistical Modeling</li>
+                                <li>• Data Visualization</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 2 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 92% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="atlas.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                    <!-- DevOps Engineer -->
+                    <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm card-hover">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="w-12 h-12 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-700 text-xl"><i class="fa-solid fa-cloud"></i></span>
+                                <div>
+                                    <h3 class="font-medium">Orion</h3>
+                                    <p class="text-xs text-slate-400">DevOps Engineer</p>
+                                </div>
+                            </div>
+                            <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-3">Orion is a DevOps agent focused on infrastructure management, deployment automation, and system monitoring to ensure seamless operations.</p>
+                        <div class="mt-3">
+                            <p class="text-xs font-medium text-slate-600 mb-2">Skills:</p>
+                            <ul class="text-xs text-slate-500 space-y-1">
+                                <li>• Infrastructure Management</li>
+                                <li>• CI/CD Pipelines</li>
+                                <li>• Cloud Deployment</li>
+                                <li>• System Monitoring</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4 flex justify-between text-sm">
+                            <span><i class="fa-regular fa-list-check text-slate-400"></i> 7 tasks</span>
+                            <span><i class="fa-regular fa-clock text-slate-400"></i> 100% uptime</span>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
+                            <a href="orion.html" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm text-center"><i class="fa-regular fa-eye"></i> View</a>
+                        </div>
+                        <div class="mt-3 flex gap-2">
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-envelope"></i> Email</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-regular fa-file-lines"></i> Docs</button>
+                            <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 rounded-lg text-xs"><i class="fa-brands fa-github"></i> GitHub</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

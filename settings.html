@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings · AI Agent Manager</title>
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0 0 0 / 0.05), 0 8px 10px -6px rgba(0 0 0 / 0.02);
+        }
+        .page-transition {
+            transition: opacity 0.2s ease;
+        }
+        .active-nav {
+            @apply bg-indigo-50 text-indigo-700;
+        }
+        /* Custom scroll */
+        .scroll-soft::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scroll-soft::-webkit-scrollbar-track {
+            background: #eef1f5;
+        }
+        .scroll-soft::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<!-- ========== ADMIN LAYOUT ========== -->
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-white/80 backdrop-blur-sm border-b md:border-b-0 md:border-r border-slate-200/80 p-4 md:p-5 flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-6 shadow-sm">
+        <!-- logo -->
+        <div class="flex items-center gap-2 text-indigo-700 font-semibold text-lg md:mt-1">
+            <i class="fa-solid fa-robot text-2xl"></i>
+            <span class="hidden md:inline">Agent<span class="text-indigo-500">Hub</span></span>
+        </div>
+        
+        <!-- navigation -->
+        <nav class="flex md:flex-col flex-row flex-wrap justify-center md:justify-start gap-2 md:gap-3 w-full text-sm">
+            <a href="dashboard.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-solid fa-table-cells-large w-5"></i> <span class="hidden md:inline">Dashboard</span>
+            </a>
+            <a href="agents.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-user w-5"></i> <span class="hidden md:inline">Agents</span>
+            </a>
+            <a href="profiles.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-pen-to-square w-5"></i> <span class="hidden md:inline">Profiles</span>
+            </a>
+            <a href="tasks.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-clock w-5"></i> <span class="hidden md:inline">Tasks</span>
+            </a>
+            <a href="settings.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all md:mt-auto bg-indigo-50 text-indigo-700">
+                <i class="fa-solid fa-gear w-5"></i> <span class="hidden md:inline">Settings</span>
+            </a>
+        </nav>
+        
+        <!-- admin profile -->
+        <div class="hidden md:flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-slate-600">
+            <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700"><i class="fa-solid fa-user text-sm"></i></span>
+            <div class="text-xs"><span class="font-medium">Admin</span><br>panel@agent.ai</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+        
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings">
+            <h1 class="text-2xl md:text-3xl font-semibold flex items-center gap-2 mb-6"><i class="fa-solid fa-gear text-indigo-500"></i> Settings</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-5">
+                    <!-- subscription management -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100">
+                        <h3 class="font-medium text-lg mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-crown text-amber-500"></i>
+                            Subscription & Billing
+                        </h3>
+                        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-4 mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-slate-800">Current Plan: Pro</span>
+                                <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">Active</span>
+                            </div>
+                            <p class="text-sm text-slate-600 mb-3">Unlimited agents, advanced analytics, and priority support</p>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-slate-500">Next billing: Dec 15, 2024</span>
+                                <span class="font-medium text-slate-800">$299/month</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button class="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2.5 rounded-xl text-sm font-medium">Change Plan</button>
+                            <button class="border border-slate-200 text-slate-600 hover:bg-slate-50 py-2.5 rounded-xl text-sm">Billing History</button>
+                            <button class="border border-slate-200 text-slate-600 hover:bg-slate-50 py-2.5 rounded-xl text-sm">Payment Method</button>
+                        </div>
+                    </div>
+
+                    <!-- available plans -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100">
+                        <h3 class="font-medium text-lg mb-4">Available Plans</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Starter Plan -->
+                            <div class="border border-slate-200 rounded-xl p-4 hover:border-indigo-200 transition-colors">
+                                <div class="text-center mb-3">
+                                    <h4 class="font-medium text-slate-800">Starter</h4>
+                                    <p class="text-2xl font-bold text-slate-800 mt-1">$49<span class="text-sm font-normal text-slate-500">/month</span></p>
+                                </div>
+                                <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                    <li>• Up to 3 agents</li>
+                                    <li>• Basic analytics</li>
+                                    <li>• Email support</li>
+                                    <li>• 1GB storage</li>
+                                </ul>
+                                <button class="w-full border border-slate-200 text-slate-600 hover:bg-slate-50 py-2 rounded-lg text-sm">Current Plan</button>
+                            </div>
+
+                            <!-- Pro Plan -->
+                            <div class="border-2 border-indigo-200 bg-indigo-50 rounded-xl p-4 relative">
+                                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2">
+                                    <span class="bg-indigo-600 text-white text-xs px-2 py-1 rounded-full">Current</span>
+                                </div>
+                                <div class="text-center mb-3">
+                                    <h4 class="font-medium text-slate-800">Pro</h4>
+                                    <p class="text-2xl font-bold text-slate-800 mt-1">$299<span class="text-sm font-normal text-slate-500">/month</span></p>
+                                </div>
+                                <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                    <li>• Unlimited agents</li>
+                                    <li>• Advanced analytics</li>
+                                    <li>• Priority support</li>
+                                    <li>• 100GB storage</li>
+                                </ul>
+                                <button class="w-full bg-indigo-600 text-white py-2 rounded-lg text-sm">Current Plan</button>
+                            </div>
+
+                            <!-- Enterprise Plan -->
+                            <div class="border border-slate-200 rounded-xl p-4 hover:border-indigo-200 transition-colors">
+                                <div class="text-center mb-3">
+                                    <h4 class="font-medium text-slate-800">Enterprise</h4>
+                                    <p class="text-2xl font-bold text-slate-800 mt-1">$999<span class="text-sm font-normal text-slate-500">/month</span></p>
+                                </div>
+                                <ul class="text-sm text-slate-600 space-y-2 mb-4">
+                                    <li>• Everything in Pro</li>
+                                    <li>• Custom integrations</li>
+                                    <li>• Dedicated support</li>
+                                    <li>• Unlimited storage</li>
+                                </ul>
+                                <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-sm">Upgrade</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- general settings -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100">
+                        <h3 class="font-medium text-lg mb-4">General settings</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-slate-500 block mb-1">Organization name</label>
+                                <input type="text" value="AgentHub AI" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-500 block mb-1">Default model for new agents</label>
+                                <select class="w-full border border-slate-200 rounded-xl px-4 py-2.5 bg-white">
+                                    <option>GPT-4</option>
+                                    <option>Claude-3</option>
+                                    <option>Gemini Pro</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- security -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100">
+                        <h3 class="font-medium text-lg mb-4">Security</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Two-factor authentication</span>
+                                <button class="bg-indigo-600 w-12 h-6 rounded-full relative">
+                                    <span class="block w-4 h-4 bg-white rounded-full absolute right-1 top-1"></span>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">API access</span>
+                                <span class="text-indigo-600 text-sm">Enabled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- profile sidecard -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 h-fit">
+                    <h3 class="font-medium mb-4">Admin profile</h3>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-16 h-16 rounded-2xl bg-indigo-100 flex items-center justify-center text-indigo-700 text-2xl"><i class="fa-solid fa-user"></i></span>
+                        <div>
+                            <p class="font-medium">Admin User</p>
+                            <p class="text-sm text-slate-400">admin@agent.ai</p>
+                        </div>
+                    </div>
+                    <button class="w-full border border-indigo-200 text-indigo-600 hover:bg-indigo-50 py-2 rounded-xl text-sm">Edit profile</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

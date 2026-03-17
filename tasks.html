@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks · AI Agent Manager</title>
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0 0 0 / 0.05), 0 8px 10px -6px rgba(0 0 0 / 0.02);
+        }
+        .page-transition {
+            transition: opacity 0.2s ease;
+        }
+        .active-nav {
+            @apply bg-indigo-50 text-indigo-700;
+        }
+        /* Custom scroll */
+        .scroll-soft::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scroll-soft::-webkit-scrollbar-track {
+            background: #eef1f5;
+        }
+        .scroll-soft::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<!-- ========== ADMIN LAYOUT ========== -->
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-white/80 backdrop-blur-sm border-b md:border-b-0 md:border-r border-slate-200/80 p-4 md:p-5 flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-6 shadow-sm">
+        <!-- logo -->
+        <div class="flex items-center gap-2 text-indigo-700 font-semibold text-lg md:mt-1">
+            <i class="fa-solid fa-robot text-2xl"></i>
+            <span class="hidden md:inline">Agent<span class="text-indigo-500">Hub</span></span>
+        </div>
+        
+        <!-- navigation -->
+        <nav class="flex md:flex-col flex-row flex-wrap justify-center md:justify-start gap-2 md:gap-3 w-full text-sm">
+            <a href="dashboard.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-solid fa-table-cells-large w-5"></i> <span class="hidden md:inline">Dashboard</span>
+            </a>
+            <a href="agents.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-user w-5"></i> <span class="hidden md:inline">Agents</span>
+            </a>
+            <a href="profiles.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-pen-to-square w-5"></i> <span class="hidden md:inline">Profiles</span>
+            </a>
+            <a href="tasks.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all bg-indigo-50 text-indigo-700">
+                <i class="fa-regular fa-clock w-5"></i> <span class="hidden md:inline">Tasks</span>
+            </a>
+            <a href="settings.html" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl w-full md:w-auto text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all md:mt-auto">
+                <i class="fa-solid fa-gear w-5"></i> <span class="hidden md:inline">Settings</span>
+            </a>
+        </nav>
+        
+        <!-- admin profile -->
+        <div class="hidden md:flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-slate-600">
+            <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700"><i class="fa-solid fa-user text-sm"></i></span>
+            <div class="text-xs"><span class="font-medium">Admin</span><br>panel@agent.ai</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+        
+        <!-- TASKS PAGE -->
+        <div id="page-tasks">
+            <!-- header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-semibold flex items-center gap-2"><i class="fa-regular fa-clock text-indigo-500"></i> Task Manager</h1>
+                    <p class="text-slate-500 mt-1">Monitor and manage all agent tasks</p>
+                </div>
+                <div class="flex gap-2">
+                    <button class="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 px-4 py-2 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-regular fa-filter"></i> Filter
+                    </button>
+                    <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> New task
+                    </button>
+                </div>
+            </div>
+
+            <!-- stats overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-2xl p-5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Total Tasks</p>
+                            <p class="text-2xl font-semibold text-slate-800">24</p>
+                        </div>
+                        <span class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700">
+                            <i class="fa-regular fa-list-check"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">In Progress</p>
+                            <p class="text-2xl font-semibold text-amber-600">8</p>
+                        </div>
+                        <span class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
+                            <i class="fa-regular fa-clock"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Completed</p>
+                            <p class="text-2xl font-semibold text-emerald-600">12</p>
+                        </div>
+                        <span class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
+                            <i class="fa-regular fa-circle-check"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Overdue</p>
+                            <p class="text-2xl font-semibold text-red-600">4</p>
+                        </div>
+                        <span class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-red-700">
+                            <i class="fa-regular fa-triangle-exclamation"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- task filters and search -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 mb-6">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex-1">
+                        <input type="text" placeholder="Search tasks..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                    </div>
+                    <div class="flex gap-2">
+                        <select class="border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-sm">
+                            <option>All agents</option>
+                            <option>Alex Chen</option>
+                            <option>Sarah Johnson</option>
+                            <option>Mike Davis</option>
+                            <option>Emma Wilson</option>
+                            <option>Nova</option>
+                            <option>Atlas</option>
+                            <option>Orion</option>
+                            <option>Luma</option>
+                        </select>
+                        <select class="border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-sm">
+                            <option>All statuses</option>
+                            <option>Pending</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                            <option>Overdue</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- task cards grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- task card 1 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700">
+                                <i class="fa-solid fa-headset"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Review customer tickets</h3>
+                                <p class="text-sm text-slate-500">Assigned to Nova</p>
+                            </div>
+                        </div>
+                        <span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full">In Progress</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Process and respond to 15 pending customer support tickets in the queue.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Due today</span>
+                        <span class="text-slate-500">Priority: High</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-amber-500 h-2 rounded-full" style="width: 65%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>2 hours remaining</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- task card 2 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-700">
+                                <i class="fa-solid fa-chart-bar"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Generate Q2 report</h3>
+                                <p class="text-sm text-slate-500">Assigned to Atlas</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full">Completed</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Compile quarterly analytics report with key metrics and insights.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Completed yesterday</span>
+                        <span class="text-slate-500">Priority: Medium</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-check-circle"></i>
+                            <span>Delivered on time</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- task card 3 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-cyan-700">
+                                <i class="fa-solid fa-server"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Update staging environment</h3>
+                                <p class="text-sm text-slate-500">Assigned to Orion</p>
+                            </div>
+                        </div>
+                        <span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full">In Progress</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Deploy latest code changes to staging environment and run integration tests.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Due today</span>
+                        <span class="text-slate-500">Priority: High</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-amber-500 h-2 rounded-full" style="width: 40%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>4 hours remaining</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- task card 4 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700">
+                                <i class="fa-solid fa-pen-fancy"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Write blog introduction</h3>
+                                <p class="text-sm text-slate-500">Assigned to Luma</p>
+                            </div>
+                        </div>
+                        <span class="bg-slate-200 text-slate-600 text-xs px-3 py-1 rounded-full">Pending</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Create engaging introduction for the new AI automation blog post.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Due Friday</span>
+                        <span class="text-slate-500">Priority: Low</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-slate-400 h-2 rounded-full" style="width: 10%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>3 days remaining</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- task card 5 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-700">
+                                <i class="fa-solid fa-handshake"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Enterprise client demo</h3>
+                                <p class="text-sm text-slate-500">Assigned to Mike Davis</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full">Completed</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Present product capabilities to potential enterprise client.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Completed 2 days ago</span>
+                        <span class="text-slate-500">Priority: High</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-star"></i>
+                            <span>Client feedback: Excellent</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- task card 6 -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-purple-700">
+                                <i class="fa-solid fa-users"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-medium">Client success review</h3>
+                                <p class="text-sm text-slate-500">Assigned to Emma Wilson</p>
+                            </div>
+                        </div>
+                        <span class="bg-amber-100 text-amber-700 text-xs px-3 py-1 rounded-full">In Progress</span>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">Review account performance and plan expansion opportunities.</p>
+                    <div class="flex items-center justify-between text-sm mb-4">
+                        <span class="text-slate-500">Due tomorrow</span>
+                        <span class="text-slate-500">Priority: Medium</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 mb-4">
+                        <div class="bg-amber-500 h-2 rounded-full" style="width: 75%"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>1 day remaining</span>
+                        </div>
+                        <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>
