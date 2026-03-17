@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel · AI Agent Manager</title>
+    <!-- Tailwind via CDN + a touch of custom style (smooth fonts, subtle background) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 (free) for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Smooth modern look, custom scroll & transitions */
+        body {
+            background: #f4f6fb;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0 0 0 / 0.05), 0 8px 10px -6px rgba(0 0 0 / 0.02);
+        }
+        /* subtle profile animation */
+        .profile-edit-transition {
+            transition: background-color 0.15s ease;
+        }
+        /* custom scroll for agent table */
+        .scroll-soft::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scroll-soft::-webkit-scrollbar-track {
+            background: #eef1f5;
+        }
+        .scroll-soft::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<!-- ========== ADMIN LAYOUT (FULLY RESPONSIVE) ========== -->
+<div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- SIDEBAR – compact, collapsible behaviour via flex, always visible on md+ -->
+    <aside class="w-full md:w-64 bg-white/80 backdrop-blur-sm border-b md:border-b-0 md:border-r border-slate-200/80 p-4 md:p-5 flex flex-row md:flex-col items-center md:items-stretch gap-4 md:gap-6 shadow-sm">
+        <!-- logo area -->
+        <div class="flex items-center gap-2 text-indigo-700 font-semibold text-lg md:mt-1">
+            <i class="fa-solid fa-robot text-2xl"></i>
+            <span class="hidden md:inline">Agent<span class="text-indigo-500">Hub</span></span>
+        </div>
+        <!-- primary navigation - horizontal on mobile, vertical on desktop -->
+        <nav class="flex md:flex-col flex-row flex-wrap justify-center md:justify-start gap-2 md:gap-3 w-full text-sm">
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-medium md:bg-transparent md:text-indigo-700 md:hover:bg-indigo-50 transition-all">
+                <i class="fa-solid fa-table-cells-large w-5"></i> <span class="hidden md:inline">Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-user w-5"></i> <span class="hidden md:inline">Agents</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-pen-to-square w-5"></i> <span class="hidden md:inline">Profiles</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all">
+                <i class="fa-regular fa-clock w-5"></i> <span class="hidden md:inline">Tasks</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition-all md:mt-auto">
+                <i class="fa-solid fa-gear w-5"></i> <span class="hidden md:inline">Settings</span>
+            </a>
+        </nav>
+        <!-- subtle profile hint (avatar) -->
+        <div class="hidden md:flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-slate-600">
+            <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700"><i class="fa-solid fa-user text-sm"></i></span>
+            <div class="text-xs"><span class="font-medium">Admin</span><br>panel@agent.ai</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT: responsive padding, full width -->
+    <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-x-hidden">
+
+        <!-- header with page title & action buttons -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-semibold text-slate-800 flex items-center gap-2">
+                    <i class="fa-regular fa-face-smile text-indigo-500"></i> 
+                    AI Agent Manager
+                </h1>
+                <p class="text-sm text-slate-500 mt-0.5">Manage, edit and monitor agent profiles & tasks</p>
+            </div>
+            <div class="flex gap-2">
+                <button class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 transition"><i class="fa-regular fa-file-lines"></i> Export</button>
+                <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-5 py-2 rounded-xl shadow-sm flex items-center gap-2 transition"><i class="fa-solid fa-plus"></i> New agent</button>
+            </div>
+        </div>
+
+        <!-- STATS CARDS (3 responsive cards) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-7">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 card-hover">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg"><i class="fa-regular fa-user"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider">Active agents</p>
+                        <p class="text-2xl font-semibold">24</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 card-hover">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg"><i class="fa-regular fa-pen-to-square"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider">Profiles editable</p>
+                        <p class="text-2xl font-semibold">18 / 24</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 card-hover">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg"><i class="fa-regular fa-list-check"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider">Pending tasks</p>
+                        <p class="text-2xl font-semibold">13</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TWO responsive sections: Agents & Task list with editing example -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+            <!-- LEFT & MIDDLE combined: Agent list (editable profiles) - spans 2 columns on xl -->
+            <div class="xl:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="font-semibold text-lg flex items-center gap-2"><i class="fa-regular fa-address-card text-indigo-600"></i> AI Agents — profile manageable</h2>
+                    <div class="flex items-center gap-2 text-sm bg-slate-50 p-1 rounded-full">
+                        <button class="px-3 py-1 rounded-full bg-white shadow-sm text-indigo-600">All</button>
+                        <button class="px-3 py-1 rounded-full text-slate-500 hover:text-indigo-600">Active</button>
+                        <button class="px-3 py-1 rounded-full text-slate-500 hover:text-indigo-600">Idle</button>
+                    </div>
+                </div>
+
+                <!-- Agent table (fully responsive, overflow scroll on small) -->
+                <div class="overflow-x-auto scroll-soft">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs">
+                            <tr>
+                                <th class="px-5 py-3 text-left font-medium">Agent</th>
+                                <th class="px-5 py-3 text-left font-medium">Role / profile</th>
+                                <th class="px-5 py-3 text-left font-medium">Status</th>
+                                <th class="px-5 py-3 text-left font-medium">Tasks</th>
+                                <th class="px-5 py-3 text-right font-medium">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <!-- row 1 (with inline editable simulation) -->
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700"><i class="fa-solid fa-robot"></i></span>
+                                        <span class="font-medium">Nova</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span class="editable-profile px-2 py-1 rounded-lg border border-transparent hover:border-indigo-200 cursor-pointer profile-edit-transition flex items-center gap-1" onclick="simulateEdit('Support Agent')">
+                                        <span>Support Agent</span> <i class="fa-regular fa-pen-to-square text-indigo-400 text-xs"></i>
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3"><span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span></td>
+                                <td class="px-5 py-3">4</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition" title="Edit profile" onclick="simulateEdit('full profile')"><i class="fa-regular fa-pen-to-square"></i></button>
+                                    <button class="text-slate-400 hover:text-amber-600 p-2 rounded-lg transition"><i class="fa-regular fa-copy"></i></button>
+                                </td>
+                            </tr>
+                            <!-- row 2 -->
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-700"><i class="fa-solid fa-microchip"></i></span>
+                                        <span class="font-medium">Atlas</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span class="editable-profile px-2 py-1 rounded-lg border border-transparent hover:border-indigo-200 cursor-pointer profile-edit-transition flex items-center gap-1" onclick="simulateEdit('Data Analyst')">
+                                        <span>Data Analyst</span> <i class="fa-regular fa-pen-to-square text-indigo-400 text-xs"></i>
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3"><span class="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">idle</span></td>
+                                <td class="px-5 py-3">2</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition" onclick="simulateEdit('Data Analyst')"><i class="fa-regular fa-pen-to-square"></i></button>
+                                    <button class="text-slate-400 hover:text-amber-600 p-2 rounded-lg transition"><i class="fa-regular fa-copy"></i></button>
+                                </td>
+                            </tr>
+                            <!-- row 3 -->
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-700"><i class="fa-solid fa-cloud"></i></span>
+                                        <span class="font-medium">Orion</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span class="editable-profile px-2 py-1 rounded-lg border border-transparent hover:border-indigo-200 cursor-pointer profile-edit-transition flex items-center gap-1" onclick="simulateEdit('DevOps Specialist')">
+                                        <span>DevOps Specialist</span> <i class="fa-regular fa-pen-to-square text-indigo-400 text-xs"></i>
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3"><span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-1 rounded-full">active</span></td>
+                                <td class="px-5 py-3">7</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition" onclick="simulateEdit('DevOps')"><i class="fa-regular fa-pen-to-square"></i></button>
+                                    <button class="text-slate-400 hover:text-amber-600 p-2 rounded-lg transition"><i class="fa-regular fa-copy"></i></button>
+                                </td>
+                            </tr>
+                            <!-- row 4 (with custom profile) -->
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700"><i class="fa-regular fa-message"></i></span>
+                                        <span class="font-medium">Luma</span>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-3">
+                                    <span class="editable-profile px-2 py-1 rounded-lg border border-transparent hover:border-indigo-200 cursor-pointer profile-edit-transition flex items-center gap-1" onclick="simulateEdit('Creative Writer')">
+                                        <span>Creative Writer</span> <i class="fa-regular fa-pen-to-square text-indigo-400 text-xs"></i>
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3"><span class="bg-slate-200 text-slate-600 text-xs px-2 py-1 rounded-full">idle</span></td>
+                                <td class="px-5 py-3">1</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition" onclick="simulateEdit('Creative Writer')"><i class="fa-regular fa-pen-to-square"></i></button>
+                                    <button class="text-slate-400 hover:text-amber-600 p-2 rounded-lg transition"><i class="fa-regular fa-copy"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- small footer -->
+                <div class="px-5 py-3 border-t border-slate-100 text-xs text-slate-400 flex justify-between">
+                    <span><i class="fa-regular fa-circle-check text-indigo-400"></i> Click on any profile or ✎ button to simulate edit</span>
+                    <span>4 agents</span>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDEBAR: TASK LIST (AI tasks) with profile/task manage -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                <h2 class="font-semibold text-lg flex items-center gap-2 mb-3"><i class="fa-regular fa-list-check text-indigo-600"></i> Upcoming tasks</h2>
+                <p class="text-xs text-slate-400 mb-4">Manageable per agent — editable task list</p>
+
+                <!-- tasks (interactive: click to mark, but just demo) -->
+                <div class="space-y-3 max-h-96 overflow-y-auto scroll-soft pr-1">
+                    <!-- task item 1 with profile relation -->
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
+                        <input type="checkbox" class="mt-1 accent-indigo-500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="font-medium">Nova</span>
+                                <span class="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">support</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Review customer tickets <span class="text-indigo-400 ml-1 cursor-pointer" onclick="simulateEdit('task: tickets')"><i class="fa-regular fa-pen-to-square"></i> edit</span></p>
+                        </div>
+                        <span class="text-xs text-slate-400">10:30</span>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
+                        <input type="checkbox" class="mt-1 accent-indigo-500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="font-medium">Atlas</span>
+                                <span class="text-xs bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">analytics</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Generate Q2 report <span class="text-indigo-400 ml-1 cursor-pointer" onclick="simulateEdit('task: report')"><i class="fa-regular fa-pen-to-square"></i> edit</span></p>
+                        </div>
+                        <span class="text-xs text-slate-400">11:15</span>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
+                        <input type="checkbox" class="mt-1 accent-indigo-500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="font-medium">Orion</span>
+                                <span class="text-xs bg-cyan-50 text-cyan-600 px-2 py-0.5 rounded-full">deploy</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Update staging env <span class="text-indigo-400 ml-1 cursor-pointer" onclick="simulateEdit('task: deploy')"><i class="fa-regular fa-pen-to-square"></i> edit</span></p>
+                        </div>
+                        <span class="text-xs text-slate-400">14:00</span>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
+                        <input type="checkbox" class="mt-1 accent-indigo-500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="font-medium">Luma</span>
+                                <span class="text-xs bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full">creative</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Write blog intro <span class="text-indigo-400 ml-1 cursor-pointer" onclick="simulateEdit('task: blog')"><i class="fa-regular fa-pen-to-square"></i> edit</span></p>
+                        </div>
+                        <span class="text-xs text-slate-400">15:30</span>
+                    </div>
+                    <!-- extra task with agent not listed? still fine -->
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-indigo-50/30 border border-indigo-100">
+                        <input type="checkbox" class="mt-1 accent-indigo-500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="font-medium">Cortex (new)</span>
+                                <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">research</span>
+                            </div>
+                            <p class="text-xs text-slate-600">Paper summarization <span class="text-indigo-400 ml-1 cursor-pointer" onclick="simulateEdit('task: research')"><i class="fa-regular fa-pen-to-square"></i> edit</span></p>
+                        </div>
+                        <span class="text-xs text-slate-400">09:00</span>
+                    </div>
+                </div>
+                <button class="w-full mt-4 text-sm border border-indigo-200 text-indigo-600 hover:bg-indigo-50 rounded-xl py-2.5 flex items-center justify-center gap-2 transition"><i class="fa-solid fa-plus"></i> New task (assign agent)</button>
+                <p class="text-[10px] text-slate-400 mt-3 text-center">click edit icon on any task or profile → demo</p>
+            </div>
+        </div>
+
+        <!-- BOTTOM: extra row with manageable profile card example (edit any) -->
+        <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-50 to-indigo-100 flex items-center justify-center text-indigo-700 text-xl"><i class="fa-regular fa-id-card"></i></span>
+                <div>
+                    <h3 class="font-medium">Profile manager</h3>
+                    <p class="text-xs text-slate-400">Click any profile above or <span class="text-indigo-500 underline cursor-pointer" onclick="simulateEdit('bulk profile')">here</span> to simulate edit</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center gap-4">
+                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center text-amber-700 text-xl"><i class="fa-regular fa-clock"></i></span>
+                <div>
+                    <h3 class="font-medium">Task dependencies</h3>
+                    <p class="text-xs text-slate-400">5 tasks due today — manage via agent profiles</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- small toast simulation (in-message) + javascript feedback -->
+<div id="editToast" class="fixed bottom-5 right-5 bg-indigo-800 text-white px-5 py-3 rounded-2xl shadow-xl text-sm flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 pointer-events-none" style="transition: all 0.2s ease;">
+    <i class="fa-regular fa-pen-to-square"></i> <span id="toastMessage">Edit mode: modify profile</span>
+</div>
+
+<script>
+    // Simple simulation of "edit" action — shows a toast and updates message.
+    function simulateEdit(context) {
+        const toast = document.getElementById('editToast');
+        const msgSpan = document.getElementById('toastMessage');
+        if (!toast || !msgSpan) return;
+
+        // custom message based on context
+        if (context.includes('Support') || context.includes('Analyst') || context.includes('Specialist') || context.includes('Writer')) {
+            msgSpan.innerText = `✏️ Editing profile: "${context}"`;
+        } else if (context.includes('task')) {
+            msgSpan.innerText = `📝 Modifying task: ${context}`;
+        } else if (context === 'full profile') {
+            msgSpan.innerText = `🔧 Opening detailed editor for Nova`;
+        } else {
+            msgSpan.innerText = `✏️ Edit: ${context} (demo)`;
+        }
+
+        // show toast
+        toast.classList.remove('translate-y-2', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        // auto hide after 1.8 sec
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => {
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('translate-y-2', 'opacity-0');
+        }, 1800);
+    }
+
+    // attach click listeners to any .editable-profile (already have onclick, but also catch any extra pen buttons)
+    document.querySelectorAll('.editable-profile, .fa-pen-to-square').forEach(el => {
+        // avoid double registration, but we already have onclick on parent spans
+        // just ensure that clicking on icon inside span works
+    });
+
+    // additional: if you click on a pen icon inside a table cell without onclick, simulate
+    document.querySelectorAll('button .fa-pen-to-square').forEach(icon => {
+        icon.parentElement.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const row = icon.closest('tr');
+            if (row) {
+                const agentName = row.querySelector('td:first-child .font-medium')?.innerText || 'agent';
+                simulateEdit(`profile for ${agentName}`);
+            } else {
+                simulateEdit('agent profile');
+            }
+        });
+    });
+
+    // make any "edit" link in tasks work
+    document.querySelectorAll('.text-indigo-400.cursor-pointer').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const taskDesc = el.closest('p')?.childNodes[0]?.nodeValue?.trim() || 'task';
+            simulateEdit(`task: ${taskDesc}`);
+        });
+    });
+
+    console.log('Admin panel ready — profile manageable & task aware.');
+</script>
+
+<!-- additional small tweak: make clicking on "here" in profile manager simulate edit -->
+</body>
+</html>
